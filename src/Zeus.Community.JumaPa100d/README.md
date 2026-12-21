@@ -17,6 +17,7 @@ Base path: `/api/plugins/zeus.community.jumapa100d/`
 ## Settings
 
 - `port` (default `COM7`): serial port the amplifier is on. Pick it from the **PORT** dropdown in the panel; the choice is saved in the plugin's settings. Use **Refresh** after plugging in a USB adapter.
+- **Follow ZeusSDR band** (off by default): when checked, the amp's band is set to match ZeusSDR's frequency whenever ZeusSDR changes band. Uses the `ReadRadioState` capability. Frequencies outside the amateur bands are ignored. Turn it off if the amp's own band control (FT817 or manual) should be the only source.
 
 ## Requirements
 

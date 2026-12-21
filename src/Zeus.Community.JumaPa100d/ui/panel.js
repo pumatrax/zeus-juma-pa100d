@@ -49,6 +49,8 @@ const CSS = `
 .jpa-status { background:#070a0e; border:1px solid var(--edge); border-radius:8px; padding:8px 10px; font-weight:700; color:var(--ok); }
 .jpa-status.alarm { color:var(--bad); }
 .jpa-error { color:var(--bad); font-size:12px; min-height:16px; margin-top:8px; }
+.jpa-check { display:flex; align-items:center; gap:6px; font-weight:600; cursor:pointer; }
+.jpa-muted { font-size:11px; color:var(--muted); }
 `;
 
 function injectStyles() {
@@ -74,6 +76,19 @@ function JumaPanel({ api }) {
   const [error, setError] = useState("");
   const [callsign, setCallsign] = useState(() => localStorage.getItem(CALLSIGN_KEY) || "CALLSIGN");
   const [portInfo, setPortInfo] = useState({ port: "", available: [] });
+  const [follow, setFollow] = useState({ enabled: false, radioAvailable: false });
+
+  const loadFollow = async () => {
+    try {
+      const r = await api.callBackend("GET", "/follow");
+      if (!r.ok) throw new Error(await readError(r));
+      setFollow(await r.json());
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  useEffect(() => { loadFollow(); }, [api]);
 
   const loadPorts = async () => {
     try {
@@ -123,6 +138,11 @@ function JumaPanel({ api }) {
   const changePort = async (name) => {
     await send("POST", `/port/${encodeURIComponent(name)}`);
     await loadPorts();
+  };
+
+  const toggleFollow = async (enabled) => {
+    await send("POST", `/follow/${enabled}`);
+    await loadFollow();
   };
 
   const s = status || {};
@@ -194,6 +214,19 @@ function JumaPanel({ api }) {
         onChange: (e) => changePort(e.target.value),
       }, portOptions.map((p) => h("option", { key: p, value: p }, p))),
       h("button", { className: "jpa-btn", onClick: loadPorts }, "Refresh")),
+
+    h("div", { className: "jpa-band-row jpa-follow-row" },
+      h("label", { htmlFor: "jpa-follow" }, "FOLLOW"),
+      h("label", { className: "jpa-check" },
+        h("input", {
+          id: "jpa-follow",
+          type: "checkbox",
+          checked: follow.enabled,
+          disabled: !follow.radioAvailable && !follow.enabled,
+          onChange: (e) => toggleFollow(e.target.checked),
+        }),
+        " Follow ZeusSDR band"),
+      h("span", { className: "jpa-muted" }, follow.radioAvailable ? "" : "radio unavailable")),
 
     h("div", { className: "jpa-error" }, error));
 }
