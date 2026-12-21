@@ -6,7 +6,6 @@ const STYLE_ID = "jumapa100d-styles";
 const CALLSIGN_KEY = "jumapa100d.callsign";
 const BANDS = { 1: "160m", 2: "80m", 3: "40m", 4: "30m", 5: "20m", 6: "17m", 7: "15m", 8: "12m", 9: "10m" };
 const MODES = { S: "STANDBY", O: "OPERATE", 0: "OPERATE" };
-const GAINS = [1, 2, 3, 4];
 
 const CSS = `
 .jpa { --bg:#111318; --panel:#181b22; --edge:#2a2f3a; --text:#e6e8eb; --muted:#8a909c;
@@ -45,9 +44,13 @@ const CSS = `
 .jpa-band-row label { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.1em; }
 .jpa-select { font:inherit; font-weight:700; color:var(--text); background:#070a0e; border:1px solid var(--edge);
   border-radius:8px; padding:7px 10px; }
-.jpa-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
-.jpa-pair .jpa-band-row { margin-top:0; grid-template-columns:auto 1fr; }
-.jpa-band-val { font:700 16px ui-monospace,Consolas,monospace; color:var(--accent); }
+.jpa-bands { display:grid; grid-template-columns:repeat(9,1fr); gap:6px; }
+.jpa-band-btn { padding:6px 0; font-size:12px; text-align:center; }
+.jpa-band-btn.active { border-color:var(--accent); background:#1f3a5c; color:#fff; }
+.jpa-gain { display:flex; align-items:center; gap:10px; }
+.jpa-gain-btn { width:44px; padding:4px 0; font-size:18px; line-height:1; }
+.jpa-gain-btn:disabled { opacity:.4; cursor:default; }
+.jpa-gain-val { font:700 16px ui-monospace,Consolas,monospace; min-width:24px; text-align:center; color:var(--accent); }
 .jpa-alarm-row { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; margin-top:12px; }
 .jpa-status { background:#070a0e; border:1px solid var(--edge); border-radius:8px; padding:8px 10px; font-weight:700; color:var(--ok); }
 .jpa-status.alarm { color:var(--bad); }
@@ -191,28 +194,29 @@ function JumaPanel({ api }) {
       h(Stat, { k: "Amps", v: fmt(s.amps, 1) + " A" }),
       h(Stat, { k: "Gain", v: s.gainLevel ?? "---" })),
 
-    h("div", { className: "jpa-pair" },
     h("div", { className: "jpa-band-row" },
-      h("label", { htmlFor: "jpa-band" }, "BAND"),
-      h("select", {
-        id: "jpa-band",
-        className: "jpa-select",
-        value: s.band ?? "",
-        onChange: (e) => send("POST", `/band/${e.target.value}`),
-      },
-        s.band == null ? h("option", { value: "" }, "---") : null,
-        Object.entries(BANDS).map(([n, label]) => h("option", { key: n, value: n }, label)))),
+      h("label", null, "BAND"),
+      h("div", { className: "jpa-bands" },
+        Object.entries(BANDS).map(([n, label]) => h("button", {
+          key: n,
+          className: "jpa-btn jpa-band-btn" + (Number(n) === s.band ? " active" : ""),
+          onClick: () => send("POST", `/band/${n}`),
+        }, label)))),
 
     h("div", { className: "jpa-band-row" },
-      h("label", { htmlFor: "jpa-gain" }, "GAIN"),
-      h("select", {
-        id: "jpa-gain",
-        className: "jpa-select",
-        value: s.gainLevel ?? "",
-        onChange: (e) => send("POST", `/gain/${e.target.value}`),
-      },
-        s.gainLevel == null ? h("option", { value: "" }, "---") : null,
-        GAINS.map((n) => h("option", { key: n, value: n }, n))))),
+      h("label", null, "GAIN"),
+      h("div", { className: "jpa-gain" },
+        h("button", {
+          className: "jpa-btn jpa-gain-btn",
+          disabled: !(s.gainLevel > 1),
+          onClick: () => send("POST", `/gain/${s.gainLevel - 1}`),
+        }, "-"),
+        h("span", { className: "jpa-gain-val" }, s.gainLevel ?? "---"),
+        h("button", {
+          className: "jpa-btn jpa-gain-btn",
+          disabled: !(s.gainLevel < 4),
+          onClick: () => send("POST", `/gain/${s.gainLevel + 1}`),
+        }, "+"))),
 
     h("div", { className: "jpa-alarm-row" },
       h("div", { className: "jpa-status" + (alarms.length ? " alarm" : "") },
