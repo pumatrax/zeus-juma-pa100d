@@ -172,7 +172,7 @@ function JumaPanel({ api }) {
       h("div", null,
         h("div", { className: "jpa-label" }, "POWER"),
         h("div", { className: "jpa-track" },
-          h("div", { className: "jpa-fill", style: { width: typeof s.forwardPower === "number" ? pct(s.forwardPower, 100) : "0%" } }))),
+          h("div", { className: "jpa-fill", style: { width: typeof s.forwardPower === "number" ? pct(s.forwardPower, 150) : "0%" } }))),
       h("div", { className: "jpa-readout" }, fmt(s.forwardPower, 0), h("span", { className: "jpa-unit" }, "WATTS"))),
 
     h("div", { className: "jpa-meter" },
