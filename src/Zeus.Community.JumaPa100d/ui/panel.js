@@ -46,7 +46,7 @@ const CSS = `
 .jpa-select { font:inherit; font-weight:700; color:var(--text); background:#070a0e; border:1px solid var(--edge);
   border-radius:8px; padding:7px 10px; }
 .jpa-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
-.jpa-pair .jpa-band-row { margin-top:0; }
+.jpa-pair .jpa-band-row { margin-top:0; grid-template-columns:auto 1fr; }
 .jpa-band-val { font:700 16px ui-monospace,Consolas,monospace; color:var(--accent); }
 .jpa-alarm-row { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; margin-top:12px; }
 .jpa-status { background:#070a0e; border:1px solid var(--edge); border-radius:8px; padding:8px 10px; font-weight:700; color:var(--ok); }
@@ -194,7 +194,6 @@ function JumaPanel({ api }) {
     h("div", { className: "jpa-pair" },
     h("div", { className: "jpa-band-row" },
       h("label", { htmlFor: "jpa-band" }, "BAND"),
-      h("div", { className: "jpa-band-val" }, s.bandLabel || "---"),
       h("select", {
         id: "jpa-band",
         className: "jpa-select",
@@ -206,7 +205,6 @@ function JumaPanel({ api }) {
 
     h("div", { className: "jpa-band-row" },
       h("label", { htmlFor: "jpa-gain" }, "GAIN"),
-      h("div", { className: "jpa-band-val" }, s.gainLevel ?? "---"),
       h("select", {
         id: "jpa-gain",
         className: "jpa-select",
