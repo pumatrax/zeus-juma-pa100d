@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "zeus.community.jumapa100d",
+  "name": "JUMA PA-100D Control",
+  "version": "0.1.0",
+  "author": "pumatrax",
+  "description": "Band, operate, standby, and status control for the JUMA PA-100D 100 W HF linear amplifier over its serial link.",
+  "license": "GPL-2.0-or-later",
+  "sdk": {
+    "abi": 1,
+    "minVersion": "1.5.0"
+  },
+  "entrypoint": {
+    "assembly": "Zeus.Community.JumaPa100d.dll",
+    "type": "Zeus.Community.JumaPa100d.Pa100dPlugin"
+  },
+  "ui": {
+    "modules": [ "ui/panel.js" ],
+    "panels": [
+      {
+        "id": "jumapa100d-panel",
+        "title": "JUMA PA-100D",
+        "icon": "Zap",
+        "slot": "workspace.amplifiers",
+        "category": "amplifiers"
+      }
+    ]
+  },
+  "capabilities": [],
+  "permissions": {
+    "network": false,
+    "fileSystemRead": false,
+    "fileSystemWrite": false
+  }
+}
