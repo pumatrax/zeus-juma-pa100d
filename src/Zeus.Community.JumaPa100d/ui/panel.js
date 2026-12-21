@@ -5,7 +5,7 @@ const PANEL_ID = "jumapa100d-panel";
 const STYLE_ID = "jumapa100d-styles";
 const CALLSIGN_KEY = "jumapa100d.callsign";
 const BANDS = { 1: "160m", 2: "80m", 3: "40m", 4: "30m", 5: "20m", 6: "17m", 7: "15m", 8: "12m", 9: "10m" };
-const MODES = { S: "STBY" };
+const MODES = { S: "STBY", 0: "OPER" };
 
 const CSS = `
 .jpa { --bg:#111318; --panel:#181b22; --edge:#2a2f3a; --text:#e6e8eb; --muted:#8a909c;
