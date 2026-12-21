@@ -85,6 +85,14 @@ public sealed class Pa100dClient : IDisposable
         Send($"=B{band}");
     }
 
+    // Gain levels 1-4 match the Node-RED "Gain-PAD" control range.
+    public void SetGain(int level)
+    {
+        if (level is < 1 or > 4)
+            throw new ArgumentOutOfRangeException(nameof(level), level, "Gain must be 1-4.");
+        Send($"=G{level}");
+    }
+
     public void Operate() => Send("=O");
 
     public void Standby() => Send("=S");

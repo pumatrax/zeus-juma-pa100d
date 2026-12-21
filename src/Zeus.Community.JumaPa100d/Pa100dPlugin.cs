@@ -119,6 +119,12 @@ public sealed class Pa100dPlugin : IZeusPlugin, IBackendPlugin
             return Results.Accepted();
         }));
 
+        endpoints.MapPost("gain/{level:int}", (int level) => WithAmp(amp =>
+        {
+            amp.SetGain(level);
+            return Results.Accepted();
+        }));
+
         endpoints.MapPost("operate", () => WithAmp(amp =>
         {
             amp.Operate();

@@ -6,6 +6,7 @@ const STYLE_ID = "jumapa100d-styles";
 const CALLSIGN_KEY = "jumapa100d.callsign";
 const BANDS = { 1: "160m", 2: "80m", 3: "40m", 4: "30m", 5: "20m", 6: "17m", 7: "15m", 8: "12m", 9: "10m" };
 const MODES = { S: "STANDBY", O: "OPERATE", 0: "OPERATE" };
+const GAINS = [1, 2, 3, 4];
 
 const CSS = `
 .jpa { --bg:#111318; --panel:#181b22; --edge:#2a2f3a; --text:#e6e8eb; --muted:#8a909c;
@@ -199,6 +200,18 @@ function JumaPanel({ api }) {
       },
         s.band == null ? h("option", { value: "" }, "---") : null,
         Object.entries(BANDS).map(([n, label]) => h("option", { key: n, value: n }, label)))),
+
+    h("div", { className: "jpa-band-row jpa-gain-row" },
+      h("label", { htmlFor: "jpa-gain" }, "GAIN"),
+      h("div", { className: "jpa-band-val" }, s.gainLevel ?? "---"),
+      h("select", {
+        id: "jpa-gain",
+        className: "jpa-select",
+        value: s.gainLevel ?? "",
+        onChange: (e) => send("POST", `/gain/${e.target.value}`),
+      },
+        s.gainLevel == null ? h("option", { value: "" }, "---") : null,
+        GAINS.map((n) => h("option", { key: n, value: n }, n)))),
 
     h("div", { className: "jpa-alarm-row" },
       h("div", { className: "jpa-status" + (alarms.length ? " alarm" : "") },

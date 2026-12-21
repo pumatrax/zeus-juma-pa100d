@@ -10,6 +10,7 @@ Base path: `/api/plugins/zeus.community.jumapa100d/`
 | --- | --- | --- |
 | GET | `status` | Decoded `=R` status (band, SWR, volts, amps, forward power, PA temp, alarms) |
 | POST | `band/{1-9}` | Select band: 1=160m … 9=10m |
+| POST | `gain/{1-4}` | Set gain level 1–4 |
 | POST | `operate` | Operate mode (`=O`) |
 | POST | `standby` | Standby (`=S`) |
 | POST | `clear-alarm` | Clear alarm (`=C`) |
