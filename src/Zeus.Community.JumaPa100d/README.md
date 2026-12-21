@@ -2,6 +2,8 @@
 
 Controls a JUMA PA-100D 100 W HF linear amplifier over its USB serial link.
 
+![JUMA PA-100D panel in ZeusSDR](../../docs/panel-screenshot.png)
+
 ## Endpoints
 
 Base path: `/api/plugins/zeus.community.jumapa100d/`
