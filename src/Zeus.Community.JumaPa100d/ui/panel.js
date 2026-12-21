@@ -73,6 +73,19 @@ function JumaPanel({ api }) {
   const [online, setOnline] = useState(false);
   const [error, setError] = useState("");
   const [callsign, setCallsign] = useState(() => localStorage.getItem(CALLSIGN_KEY) || "CALLSIGN");
+  const [portInfo, setPortInfo] = useState({ port: "", available: [] });
+
+  const loadPorts = async () => {
+    try {
+      const r = await api.callBackend("GET", "/port");
+      if (!r.ok) throw new Error(await readError(r));
+      setPortInfo(await r.json());
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  useEffect(() => { loadPorts(); }, [api]);
 
   useEffect(() => {
     let alive = true;
@@ -107,9 +120,15 @@ function JumaPanel({ api }) {
     }
   };
 
+  const changePort = async (name) => {
+    await send("POST", `/port/${encodeURIComponent(name)}`);
+    await loadPorts();
+  };
+
   const s = status || {};
   const mode = MODES[s.state] || s.state || "---";
   const alarms = s.alarms || [];
+  const portOptions = [...new Set([portInfo.port, ...portInfo.available].filter(Boolean))];
   const onCallsign = (e) => {
     setCallsign(e.target.value);
     localStorage.setItem(CALLSIGN_KEY, e.target.value.trim());
@@ -165,6 +184,16 @@ function JumaPanel({ api }) {
       h("div", { className: "jpa-status" + (alarms.length ? " alarm" : "") },
         alarms.length ? alarms.join(", ").replaceAll("_", " ").toUpperCase() : (status ? "OK" : "---")),
       h("button", { className: "jpa-btn", onClick: () => send("POST", "/clear-alarm") }, "CLR")),
+
+    h("div", { className: "jpa-band-row jpa-port-row" },
+      h("label", { htmlFor: "jpa-port" }, "PORT"),
+      h("select", {
+        id: "jpa-port",
+        className: "jpa-select",
+        value: portInfo.port || "",
+        onChange: (e) => changePort(e.target.value),
+      }, portOptions.map((p) => h("option", { key: p, value: p }, p))),
+      h("button", { className: "jpa-btn", onClick: loadPorts }, "Refresh")),
 
     h("div", { className: "jpa-error" }, error));
 }

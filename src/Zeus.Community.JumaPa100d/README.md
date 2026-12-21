@@ -16,7 +16,7 @@ Base path: `/api/plugins/zeus.community.jumapa100d/`
 
 ## Settings
 
-- `port` (default `COM7`): serial port the amplifier is on. Set through the plugin's settings store.
+- `port` (default `COM7`): serial port the amplifier is on. Pick it from the **PORT** dropdown in the panel; the choice is saved in the plugin's settings. Use **Refresh** after plugging in a USB adapter.
 
 ## Requirements
 

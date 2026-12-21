@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+using System.IO.Ports;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -10,38 +11,68 @@ namespace Zeus.Community.JumaPa100d;
 
 /// <summary>
 /// Exposes the JUMA PA-100D over HTTP at /api/plugins/zeus.community.jumapa100d/...
-/// The serial port defaults to COM7 and can be overridden with the "port" setting.
+/// The serial port defaults to COM7 and is changed through the panel, which saves it to the "port" setting.
 /// </summary>
 public sealed class Pa100dPlugin : IZeusPlugin, IBackendPlugin
 {
     private const string DefaultPort = "COM7";
 
+    private readonly object _lock = new();
+    private IPluginContext? _context;
     private Pa100dClient? _amp;
+    private string _portName = DefaultPort;
 
     public async Task InitializeAsync(IPluginContext context, CancellationToken ct)
     {
-        var portName = await context.Settings.GetAsync<string>("port", ct) ?? DefaultPort;
+        _context = context;
+        var saved = await context.Settings.GetAsync<string>("port", ct);
+        if (!string.IsNullOrWhiteSpace(saved))
+            _portName = saved;
         try
         {
-            _amp = new Pa100dClient(portName);
-            context.Logger.LogInformation("JUMA PA-100D connected on {Port}", portName);
+            OpenPort(_portName);
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException)
         {
-            // Keep the plugin loaded so the endpoints can report the problem instead of failing activation.
-            context.Logger.LogWarning(ex, "JUMA PA-100D not available on {Port}", portName);
+            // Keep the plugin loaded so the endpoints can report the problem and let the user pick another port.
+            context.Logger.LogWarning(ex, "JUMA PA-100D not available on {Port}", _portName);
         }
     }
 
     public Task ShutdownAsync(CancellationToken ct)
     {
-        _amp?.Dispose();
-        _amp = null;
+        lock (_lock)
+        {
+            _amp?.Dispose();
+            _amp = null;
+        }
         return Task.CompletedTask;
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapGet("port", () => Results.Ok(new { port = _portName, available = SerialPort.GetPortNames().OrderBy(p => p).ToArray() }));
+
+        endpoints.MapPost("port/{name}", async (string name) =>
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return Results.BadRequest("Port name is required.");
+            lock (_lock)
+            {
+                try
+                {
+                    OpenPort(name);
+                }
+                catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict);
+                }
+            }
+            if (_context is not null)
+                await _context.Settings.SetAsync("port", name);
+            return Results.Accepted();
+        });
+
         endpoints.MapGet("status", () => WithAmp(amp =>
             amp.Status() is { } status
                 ? Results.Ok(status)
@@ -72,14 +103,26 @@ public sealed class Pa100dPlugin : IZeusPlugin, IBackendPlugin
         }));
     }
 
+    /// <summary>Closes any current connection and opens the given port. Caller must hold _lock or be initializing.</summary>
+    private void OpenPort(string portName)
+    {
+        var previous = _amp;
+        var next = new Pa100dClient(portName);
+        _amp = next;
+        _portName = portName;
+        previous?.Dispose();
+        _context?.Logger.LogInformation("JUMA PA-100D connected on {Port}", portName);
+    }
+
     private IResult WithAmp(Func<Pa100dClient, IResult> action)
     {
-        var amp = _amp;
+        Pa100dClient? amp;
+        lock (_lock) amp = _amp;
         if (amp is null)
             return Results.Problem("JUMA PA-100D is not connected.", statusCode: StatusCodes.Status503ServiceUnavailable);
         try
         {
-            return action(amp);
+            lock (_lock) return action(amp);
         }
         catch (ArgumentOutOfRangeException ex)
         {
