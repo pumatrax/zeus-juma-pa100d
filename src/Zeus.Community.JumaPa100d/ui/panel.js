@@ -5,7 +5,7 @@ const PANEL_ID = "jumapa100d-panel";
 const STYLE_ID = "jumapa100d-styles";
 const CALLSIGN_KEY = "jumapa100d.callsign";
 const BANDS = { 1: "160m", 2: "80m", 3: "40m", 4: "30m", 5: "20m", 6: "17m", 7: "15m", 8: "12m", 9: "10m" };
-const MODES = { S: "STBY", O: "OPER", 0: "OPER" };
+const MODES = { S: "STANDBY", O: "OPERATE", 0: "OPERATE" };
 
 const CSS = `
 .jpa { --bg:#111318; --panel:#181b22; --edge:#2a2f3a; --text:#e6e8eb; --muted:#8a909c;
@@ -31,7 +31,7 @@ const CSS = `
 .jpa-unit { display:block; font-size:10px; color:var(--muted); font-weight:600; }
 .jpa-mode-row { display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:stretch; margin:12px 0; }
 .jpa-mode { background:#070a0e; border:1px solid var(--edge); border-radius:8px; display:flex; align-items:center;
-  justify-content:center; font:800 22px ui-monospace,Consolas,monospace; letter-spacing:.15em; }
+  justify-content:center; font:800 18px ui-monospace,Consolas,monospace; letter-spacing:.1em; }
 .jpa-btn { font:inherit; font-weight:700; color:var(--text); background:#1b2531; border:1px solid var(--edge);
   border-radius:8px; padding:8px 14px; cursor:pointer; }
 .jpa-btn:hover { border-color:var(--accent); }
