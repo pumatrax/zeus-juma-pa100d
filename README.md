@@ -22,4 +22,30 @@
 - 🧭 Follow ZeusSDR band: the amp changes bands when you change bands in ZeusSDR
 - 🛠️ Selectable COM port, plus a one-click alarm clear
 
+## Install
+
+ZeusSDR loads plugins from folders under `%APPDATA%\Zeus\features\`. To install this one, unzip it into its own folder there.
+
+1. Download `zeus.community.jumapa100d-<version>.zip` from the [Releases](https://github.com/pumatrax/zeus-juma-pa100d/releases/latest) page.
+2. Close ZeusSDR. Also close JUMA_CTRL.exe, because only one program can use the amp's COM port at a time.
+3. Unzip the file into this folder:
+
+   ```
+   %APPDATA%\Zeus\features\zeus.community.jumapa100d\
+   ```
+
+   You can paste that path into the File Explorer address bar. When you're done, `plugin.json` and `Zeus.Community.JumaPa100d.dll` should be directly inside `zeus.community.jumapa100d\`, not in another subfolder. Copying the .zip file into the folder does nothing: ZeusSDR only reads the extracted files.
+
+   Or run this in PowerShell from your Downloads folder:
+
+   ```powershell
+   Expand-Archive .\zeus.community.jumapa100d-0.1.0.zip "$env:APPDATA\Zeus\features\zeus.community.jumapa100d" -Force
+   ```
+
+4. Start ZeusSDR and open **Add Panel → Amplifiers → JUMA PA-100D**.
+5. In the panel, pick your amp's COM port from the **PORT** dropdown.
+6. On the amp, set band control to **manual**. Otherwise it ignores band commands from the panel.
+
+To update, close ZeusSDR and unzip the new release over the same folder. To uninstall, delete the folder.
+
 Source and plugin details are in [src/Zeus.Community.JumaPa100d/](src/Zeus.Community.JumaPa100d/README.md).
